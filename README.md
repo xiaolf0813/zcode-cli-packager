@@ -25,14 +25,14 @@ node scripts/build.mjs --skip-build       # 复用已构建的 dist,仅组装 + 
 - `<out>` 目录:可运行的独立安装(等同解压 zip 后的样子)
 - `<out>/releases/zcode-cli-<版本>-win-x64.zip`:发行包
 
-默认路径(可用环境变量覆盖):
+默认路径:**工作产物落在运行脚本时所在的目录(cwd)**——在目录 X 中运行,上游仓库克隆到 `X\ZCode`,产物在 `X\zcode-cli`。可用环境变量覆盖(重定向了用户目录的机器建议设置):
 
 | 环境变量 | 默认值 | 含义 |
 | --- | --- | --- |
-| `ZCODE_REPO_DIR` | `%USERPROFILE%\src\ZCode` | 上游源码仓库位置(不存在会自动 clone) |
-| `ZCODE_CLI_OUT` | `%USERPROFILE%\zcode-cli` | 产物目录 |
+| `ZCODE_REPO_DIR` | `<运行目录>\ZCode` | 上游源码仓库位置(不存在会自动 clone) |
+| `ZCODE_CLI_OUT` | `<运行目录>\zcode-cli` | 产物目录 |
 
-本机安装:把 `<out>\bin` 加入用户 PATH 即可,或运行 `powershell -File scripts/add-to-path.ps1`(默认条目 `%USERPROFILE%\zcode-cli\bin`)。
+本机安装:把产物目录下的 `bin` 加入用户 PATH,或运行 `powershell -File scripts/add-to-path.ps1 -Entry <产物目录>\bin`(不传 `-Entry` 时默认 `%USERPROFILE%\zcode-cli\bin`)。
 
 ## 产物布局
 

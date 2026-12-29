@@ -12,9 +12,10 @@ import { createRequire } from "node:module";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const home = process.env.USERPROFILE ?? process.env.HOME;
-const repo = resolve(process.env.ZCODE_REPO_DIR ?? join(home, "src", "ZCode"));
-const out = resolve(process.env.ZCODE_CLI_OUT ?? join(home, "zcode-cli"));
+// Defaults resolve against the CALLER's working directory; explicit
+// ZCODE_REPO_DIR / ZCODE_CLI_OUT environment variables take precedence.
+const repo = resolve(process.env.ZCODE_REPO_DIR ?? join(process.cwd(), "ZCode"));
+const out = resolve(process.env.ZCODE_CLI_OUT ?? join(process.cwd(), "zcode-cli"));
 const stage = resolve(out, ".stage");
 const agent = resolve(out, "agent");
 const cliDist = resolve(repo, "apps/zcode-cli/packages/cli/dist");

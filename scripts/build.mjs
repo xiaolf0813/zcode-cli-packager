@@ -14,10 +14,16 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const home = process.env.USERPROFILE ?? process.env.HOME;
-const repo = resolve(process.env.ZCODE_REPO_DIR ?? join(home, "src", "ZCode"));
-const out = resolve(process.env.ZCODE_CLI_OUT ?? join(home, "zcode-cli"));
+// Work products default to the CALLER's working directory: running the script
+// in directory X clones the upstream repo to X\ZCode and builds the package in
+// X\zcode-cli. Explicit ZCODE_REPO_DIR / ZCODE_CLI_OUT environment variables
+// always take precedence (e.g. machines with redirected profiles).
+const repo = resolve(process.env.ZCODE_REPO_DIR ?? join(process.cwd(), "ZCode"));
+const out = resolve(process.env.ZCODE_CLI_OUT ?? join(process.cwd(), "zcode-cli"));
 const flags = new Set(process.argv.slice(2));
+if (existsSync(resolve(process.cwd(), "scripts", "build.mjs")) && existsSync(resolve(process.cwd(), ".git"))) {
+  console.warn("[build] NOTE: running inside the packager checkout itself; prefer a dedicated work directory");
+}
 
 const run = (command, args, { cwd = repo } = {}) => {
   console.log(`[build] ${command} ${args.join(" ")}`);
@@ -64,11 +70,15 @@ if (!flags.has("--skip-build")) {
   run("pnpm", ["--filter", "@zcode/cli...", "build"]);
 }
 
-// 4. assemble the standalone package
+// 4. assemble the standalone package (pass the resolved paths down explicitly,
+//    so a directly-invoked assemble.mjs always agrees with this run)
 const assemble = resolve(scriptDir, "assemble.mjs");
 console.log(`[build] node ${assemble}`);
 {
-  const result = spawnSync(process.execPath, [assemble], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, [assemble], {
+    stdio: "inherit",
+    env: { ...process.env, ZCODE_ENV: "production", ZCODE_REPO_DIR: repo, ZCODE_CLI_OUT: out },
+  });
   if (result.status !== 0) throw new Error(`assemble failed (exit ${result.status})`);
 }
 

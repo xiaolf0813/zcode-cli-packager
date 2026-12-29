@@ -2,3 +2,5 @@ node_modules/
 *.zip
 Thumbs.db
 .DS_Store
+ZCode/
+zcode-cli/
