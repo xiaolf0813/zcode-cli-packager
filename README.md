@@ -54,6 +54,18 @@ zcode-cli/
         └── @napi-rs/keyring/         bundle external(含各平台预编译包)
 ```
 
+## Linux 二进制(SEA 单文件)
+
+`scripts/build-sea-linux.mjs` 在 Windows 主机上交叉构建 **linux-x64 SEA 单文件二进制**(内嵌 Node 运行时、搜索工具、TUI、插件与 provider 配置,目标机无需安装 Node):
+
+```sh
+node scripts/build-sea-linux.mjs            # 同样支持 --pull / --skip-install / --skip-build
+```
+
+产物:`<out>/releases/zcode-cli-<版本>-linux-x64.tar.gz`(内含 `zcode-linux-x64` 与 Linux 版 README)。目标机:`chmod +x zcode-linux-x64` 后加入 PATH 即可。
+
+注意:上游 SEA 构建会从 nodejs.org/dist 下载 linux-x64 Node 二进制(约 25 MB,SHA256 校验);macOS 目标需要 macOS 主机做 ad-hoc 签名,本脚本未覆盖。
+
 ## 原理简述
 
 - `apps/zcode-cli` 的构建脚本(esbuild)把 4 个包声明为 external:`@zcode/tui`、`playwright-core`、`koffi`、`@napi-rs/keyring`,其余全部打进 `zcode.cjs`。
@@ -63,6 +75,6 @@ zcode-cli/
 
 ## 已知限制
 
-- 搜索工具 rg/ugrep **未内嵌**(上游 SEA 形态才内嵌)。裸机使用若发现搜索降级,安装 ripgrep 进 PATH 即可。
+- Windows node-bundle zip 中搜索工具 rg/ugrep **未内嵌**(SEA 形态才内嵌)。裸机使用若发现搜索降级,安装 ripgrep 进 PATH 即可。
 - 上游大版本重构构建布局后,脚本可能需要跟进调整。
-- 未跨平台测试:打包流程按 Windows 编写(资产收集目标 win-x64、bsdtar 打 zip)。
+- 打包流程按 Windows 主机编写(资产收集目标 win-x64/linux-x64、bsdtar 打包);Linux 二进制为交叉构建产物,建议在真实 Linux 环境跑一次 `zcode doctor` 验证。
